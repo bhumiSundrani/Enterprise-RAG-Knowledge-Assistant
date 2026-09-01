@@ -1,8 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
+import { env } from "../config/env";
 
 export async function createEmbedding(text: string) {
 
-    const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY!});
+    const ai = new GoogleGenAI({apiKey: env.GEMINI_API_KEY!});
 
     const response = await ai.models.embedContent({
         model: 'gemini-embedding-2',

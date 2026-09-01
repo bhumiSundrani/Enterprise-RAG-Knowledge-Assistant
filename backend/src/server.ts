@@ -1,22 +1,18 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import router from "./routes/index";
-import {createCollectionIfNotExists} from "./services/db.service";
+import app from "./app";
+import { connectToDatabase } from "./config/database";
+import { env } from "./config/env";
+import { createCollectionIfNotExists } from "./services/db.service";
 
-dotenv.config();
 
-const app = express();
-const PORT = process.env.PORT || 4000;
-app.use(cors());
-app.use(express.json());
-app.use("/api", router);
-createCollectionIfNotExists();
+const PORT = env.PORT;
 
-app.get("/", (_, res) => {
-  res.send("Backend Running");
-});
+async function startServer() {
+  await connectToDatabase();
+  // await createCollectionIfNotExists();
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+startServer();

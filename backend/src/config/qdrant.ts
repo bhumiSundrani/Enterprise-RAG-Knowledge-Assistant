@@ -1,6 +1,7 @@
 import { QdrantClient } from "@qdrant/js-client-rest";
+import {env} from "./env";
 
-const qdrantUrl = process.env.QDRANT_URL;
+const qdrantUrl = env.QDRANT_URL
 if(!qdrantUrl) {
     throw new Error("QDRANT_URL environment variable is not set");
 }

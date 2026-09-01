@@ -1,9 +1,10 @@
 import Groq from "groq-sdk";
 import dotenv from "dotenv";
+import { env } from "../config/env";
 
 dotenv.config();
 const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY!,
+  apiKey: env.GROQ_API_KEY!,
 });
 
 export async function generateGroqQuery(prompt: string) {
