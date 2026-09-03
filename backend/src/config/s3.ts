@@ -20,14 +20,18 @@ export async function getObjectURL(key: string): Promise<string> {
   return url
 }
 
-export async function putObject(fileName: string, contentType: string, companyName: string): Promise<string> {
+export async function uploadFileToS3(file: Express.Multer.File, companyName: string): Promise<string> {
+  const key = `${companyName}/${file.originalname}`
     const command = new PutObjectCommand({
         Bucket: env.S3_BUCKET_NAME,
-        Key: `${companyName}/${fileName}`,
-        ContentType: contentType
+        Key: key,
+        ContentType: file.mimetype,
+        Body: file.buffer
+        
     });
-    const url = await getSignedUrl(s3Client, command, { expiresIn: 120 }); // URL expires in 1 hour
-    return url;
+    await s3Client.send(command);
+    logger.info(`File uploaded to S3: ${file.originalname}`);
+    return key;
 }
 
 export async function listObjects(companyName: string, prefix: string = ''): Promise<(string|undefined)[]> {

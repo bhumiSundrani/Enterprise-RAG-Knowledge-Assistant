@@ -1,3 +1,5 @@
+import { invitationQueue } from "../queues/invitation.queue";
+import CompanyModel from "../schemas/company.schema";
 import Invitation, { IInvitation } from "../schemas/invitation.schema";
 import UserModel from "../schemas/user.schema";
 import { ApiError } from "../utils/ApiError";
@@ -11,7 +13,7 @@ export async function createInvitation(
   invitedBy: string,
   email: string,
   role: "ADMIN" | "USER"
-): Promise<{ invitation: IInvitation; rawToken: string }> {
+): Promise<{invitation: IInvitation}> {
   const existingUser = await UserModel.findOne({
     companyId,
     email,
@@ -53,8 +55,26 @@ export async function createInvitation(
     invitedBy,
   });
 
-  return {
-    invitation,
-    rawToken,
-  };
+  const company = await CompanyModel.findById(companyId);
+
+  if(!company){
+    throw new ApiError(404, "Company not found");
+  }
+
+   await invitationQueue.add("send-invitation-email", {
+    email: email,
+    token: rawToken,
+    companyName: company.name,
+    role: role,
+  }, {
+    attempts: 3,
+    backoff: {
+      type: "exponential",
+      delay: 5000,
+    },
+    removeOnComplete: true,
+    removeOnFail: false,
+  });
+
+  return { invitation };
 }

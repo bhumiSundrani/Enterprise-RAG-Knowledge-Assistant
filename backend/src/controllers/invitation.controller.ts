@@ -24,8 +24,7 @@ export const inviteUser = asyncHandler(
 
     return res.status(201).json({
       success: true,
-      message: "Invitation created successfully",
-      invitationToken: result.rawToken, // development only
+      message: "Invitation created successfully"
     });
   }
 );

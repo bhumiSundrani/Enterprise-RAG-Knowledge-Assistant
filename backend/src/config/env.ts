@@ -18,4 +18,7 @@ export const env = cleanEnv(process.env, {
     JWT_AUDIENCE: str(),
     NODE_ENV: str(),
     REDIS_URL: str(),
+    RESEND_API_KEY: str(),
+    EMAIL_FROM: str(),
+    FRONTEND_URL: str(),
 });

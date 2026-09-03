@@ -4,7 +4,8 @@ import {chunkText} from "../services/chunk.service";
 import { createEmbedding } from "../services/embedding.service";
 import {qdrant} from "../config/qdrant";
 import { fileMetaDataSchema } from '../validators/file.schema';
-import { putObject } from '../config/s3';
+import {  uploadFileToS3 } from '../config/s3';
+import { ApiError } from '../utils/ApiError';
 
 interface Point{
   id: string;
@@ -16,33 +17,35 @@ interface Point{
 
 
 export async function uploadFile(req: Request, res: Response) {
-  const fileMetadata = await fileMetaDataSchema.parseAsync(req.file);
-  const url = await putObject(fileMetadata.originalName, fileMetadata.mimetype, "companyName");
-  return res.status(200).json({
-    success: true,
-    message: "File upload url generated successfully",
-    data: {
-      url
-    },
-  });
+  if(!req.file){
+    throw new ApiError(400, "No file uploaded");
+  }
+  console.log("Going for validation..")
+  // await fileMetaDataSchema.parseAsync(req.file);
+  const key = await uploadFileToS3(req.file, "companyName");
+  
+    const uint8Array = new Uint8Array(req.file.buffer);
+    const rawData = new PDFParse({
+  data: uint8Array
+});
+const text = await rawData.getText();
+const chunks = chunkText(text.text);
+const points : Point[] = await Promise.all(chunks.map(async (chunk) =>( {
+  id: crypto.randomUUID(),
+  vector: await createEmbedding(chunk),
+  payload: {
+    text: chunk,
+  },
+})))
+await qdrant.upsert("documents", {
+  wait: true,
+  points: points
+})
 
-//     const uint8Array = new Uint8Array(req.file.buffer);
-//     const rawData = new PDFParse({
-//   data: uint8Array
-// });
-// const text = await rawData.getText();
-// const chunks = chunkText(text.text);
-// const points : Point[] = await Promise.all(chunks.map(async (chunk) =>( {
-//   id: crypto.randomUUID(),
-//   vector: await createEmbedding(chunk),
-//   payload: {
-//     text: chunk,
-//   },
-// })))
-// await qdrant.upsert("documents", {
-//   wait: true,
-//   points: points
-// })
-
-//     res.status(200).json(data);
+    return res.status(200).json({
+        message: "File uploaded successfully",
+        key: key,
+        chunks: points.length,
+        fileName: req.file.originalname,
+    });
   };

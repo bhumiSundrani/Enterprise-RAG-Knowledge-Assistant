@@ -8,7 +8,7 @@ const PORT = env.PORT;
 
 async function startServer() {
   await connectToDatabase();
-  // await createCollectionIfNotExists();
+  await createCollectionIfNotExists();
 
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
