@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
 import crypto from "crypto";
 import { env } from "../config/env";
 import { ApiError } from "../utils/ApiError";
@@ -28,17 +28,22 @@ export function generateAccessToken({
 }
 
 export function verifyAccessToken(token: string): AccessTokenPayload {
-  const decoded = jwt.verify(
-    token,
-    env.JWT_ACCESS_SECRET
-  );
+  let decoded: jwt.JwtPayload | string;
+  try {
+    decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+  } catch (err) {
+    if (err instanceof TokenExpiredError) {
+      throw new ApiError(401, "Access token expired");
+    }
+    throw new ApiError(401, "Invalid access token");
+  }
 
   if (typeof decoded === "string") {
     throw new ApiError(401, "Invalid access token");
   }
 
   if (
-    typeof decoded.userId !== "string" ||
+    typeof decoded.sub !== "string" ||
     typeof decoded.tokenVersion !== "number"
   ) {
     throw new ApiError(401, "Invalid access token payload");

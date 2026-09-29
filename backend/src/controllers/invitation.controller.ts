@@ -22,6 +22,8 @@ export const inviteUser = asyncHandler(
       role
     );
 
+    
+
     return res.status(201).json({
       success: true,
       message: "Invitation created successfully"

@@ -7,23 +7,25 @@ import compression from "compression";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import { logger } from "./utils/logger";
+import { env } from "./config/env";
 
 const app = express();
-app.use(pinoHttp({ logger,
+app.use(pinoHttp({
+  logger,
   redact: {
-      paths: [
-        "req.headers.authorization",
-        "req.headers.cookie",
-        "req.headers['set-cookie']",
-      ],
-      censor: "[REDACTED]",
-    },
- }));
+    paths: [
+      "req.headers.authorization",
+      "req.headers.cookie",
+      "req.headers['set-cookie']",
+    ],
+    censor: "[REDACTED]",
+  },
+}));
 app.use(helmet())
 app.use(cors(
   {
     credentials: true,
-    origin: "*",
+    origin: env.FRONTEND_URL,
   }
 ));
 app.use(compression())

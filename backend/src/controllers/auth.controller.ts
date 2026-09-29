@@ -10,6 +10,7 @@ import { ApiError } from "../utils/ApiError";
 import UserModel from "../schemas/user.schema";
 import { hashToken } from "../utils/token";
 import Session from "../schemas/session.schema"
+import Company from "../schemas/company.schema";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
     const parsedBody = await registerSchema.parseAsync(req.body);
@@ -54,9 +55,19 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
 
     setRefreshCookie(res, refreshToken);
 
+    const company = await Company.findById(user.companyId);
     return res.status(200).json({
         success: true,
-        accessToken
+        accessToken,
+        user: {
+            id: user._id.toString(),
+            companyId: user.companyId.toString(),
+            companyName: company?.name!,
+            name: user.name,
+            role: user.role,
+            tokenVersion: user.tokenVersion,
+            email: user.email
+        }
     })
 })
 

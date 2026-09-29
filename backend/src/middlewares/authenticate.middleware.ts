@@ -2,10 +2,13 @@ import { Request, Response, NextFunction } from "express";
 import { ApiError } from "../utils/ApiError";
 import { verifyAccessToken } from "../services/token.service";
 import UserModel from "../schemas/user.schema";
+import { asyncHandler } from "../utils/asyncHandler";
 
-export async function authenticate( req: Request,
+export const authenticate = asyncHandler(async (
+  req: Request,
   res: Response,
-  next: NextFunction){
+  next: NextFunction
+) => {
     const authHeader = req.headers.authorization
 
     if(!authHeader || !authHeader.startsWith("Bearer ")){
@@ -31,4 +34,4 @@ export async function authenticate( req: Request,
         role: user.role
     }
     next()
-}
+});

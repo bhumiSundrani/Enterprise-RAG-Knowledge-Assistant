@@ -11,6 +11,16 @@ export const chat = asyncHandler( async (req: Request, res: Response) => {
         const searchResult = await qdrant.search("documents", {
             vector: queryVector,
             limit: 5,
+            filter: {
+                must: [
+                    {
+                    key: "companyId",
+                    match: {
+                        value: req.user!.companyId
+                    }
+                    }
+                ]
+                }
         });
         const context = searchResult.map(res => res?.payload?.text).join("\n\n");
         const prompt = `You are a helpful assistant who is given a qustion and contex. You are answering the question ONLY from the provided context. \n\n Question: ${message} \n\nContext:\n${context}`;

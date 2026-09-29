@@ -61,7 +61,7 @@ export async function createInvitation(
     throw new ApiError(404, "Company not found");
   }
 
-   await invitationQueue.add("send-invitation-email", {
+   const job = await invitationQueue.add("send-invitation-email", {
     email: email,
     token: rawToken,
     companyName: company.name,
@@ -74,7 +74,12 @@ export async function createInvitation(
     },
     removeOnComplete: true,
     removeOnFail: false,
-  });
+  })
+
+  console.log("🚀 INVITATION JOB ADDED", {
+  jobId: job.id,
+  email,
+});
 
   return { invitation };
 }

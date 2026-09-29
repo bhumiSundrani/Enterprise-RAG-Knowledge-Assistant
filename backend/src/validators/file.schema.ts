@@ -2,7 +2,8 @@ import { z } from "zod";
 
 export const fileMetaDataSchema = z.object({
   originalName: z.string().min(1, "File name is required"),
-  mimetype: z.enum([
+  key: z.string().min(1, "S3 key is required"),
+  mimeType: z.enum([
     // Documents
     "application/pdf",
 

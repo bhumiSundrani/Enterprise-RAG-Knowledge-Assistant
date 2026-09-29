@@ -7,7 +7,7 @@ const groq = new Groq({
   apiKey: env.GROQ_API_KEY!,
 });
 
-export async function generateGroqQuery(prompt: string) {
+export async function generateGroqQuery(prompt: string): Promise<string> {
   try {
     const response = await groq.chat.completions.create({
       model: "openai/gpt-oss-20b",
@@ -15,7 +15,7 @@ export async function generateGroqQuery(prompt: string) {
         {
           role: "system",
           content:
-            "You are a business improvement analyst. Return only valid JSON in this format: {message: string}."
+            "You are a helpful enterprise knowledge assistant. Answer the user's question using only the provided context. Be concise and accurate. If the context does not contain enough information, say so clearly.",
         },
         {
           role: "user",
@@ -31,9 +31,10 @@ export async function generateGroqQuery(prompt: string) {
       throw new Error("Empty response from Groq");
     }
 
-    return JSON.parse(content);
+    // Return the plain text answer directly — do NOT JSON.parse
+    return content.trim();
   } catch (error) {
-    console.error("Error generating suggestions by AI:", error);
+    console.error("Error generating AI response:", error);
     throw error;
   }
 }

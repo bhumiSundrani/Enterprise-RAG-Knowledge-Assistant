@@ -8,7 +8,7 @@ import { LoginInput } from "../validators/login.schema";
 
 export const registerUser = async(
     data: RegisterInput
-) : Promise<User> => {
+) => {
     const {companyName, email, name, password} = data;
     const existingCompany = await Company.findOne({ name: companyName });
     if (existingCompany) {
@@ -27,15 +27,17 @@ export const registerUser = async(
     return {
         id: user._id.toString(),
         companyId: user.companyId.toString(),
+        companyName: companyName,
         name: user.name,
         role: user.role,
-        tokenVersion: user.tokenVersion
+        tokenVersion: user.tokenVersion,
+        email: user.email
     };
 }
 
 export const loginUser = async(
     data: LoginInput
-) : Promise<User> => {
+)=> {
     const {email, password} = data;
     const user = await UserModel.findOne({ email }).select("+password");
     if (!user) {
@@ -46,11 +48,14 @@ export const loginUser = async(
         console.log("Password not valid");
         throw new ApiError(401, "Invalid email or password");
     }
+    const company = await Company.findById(user.companyId);
     return {
         id: user._id.toString(),
         companyId: user.companyId.toString(),
+        companyName: company?.name!,
         name: user.name,
         role: user.role,
-        tokenVersion: user.tokenVersion
+        tokenVersion: user.tokenVersion,
+        email: user.email
     };
 }

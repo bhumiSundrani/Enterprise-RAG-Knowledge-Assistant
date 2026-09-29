@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-interface IDocument extends mongoose.Document {
+export interface IDocument extends mongoose.Document {
     companyId: mongoose.Types.ObjectId;
     fileName: string;
     s3Key: string;

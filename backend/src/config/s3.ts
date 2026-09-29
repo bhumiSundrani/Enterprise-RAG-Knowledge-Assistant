@@ -1,7 +1,6 @@
 import {DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import { env } from './env';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { logger } from '../utils/logger';
 
 const s3Client = new S3Client({
   region: env.S3_BUCKET_REGION,
@@ -20,18 +19,15 @@ export async function getObjectURL(key: string): Promise<string> {
   return url
 }
 
-export async function uploadFileToS3(file: Express.Multer.File, companyName: string): Promise<string> {
-  const key = `${companyName}/${file.originalname}`
+export async function putObjectUrl(key: string, fileType: string): Promise<string> {
     const command = new PutObjectCommand({
         Bucket: env.S3_BUCKET_NAME,
         Key: key,
-        ContentType: file.mimetype,
-        Body: file.buffer
+        ContentType: fileType
         
     });
-    await s3Client.send(command);
-    logger.info(`File uploaded to S3: ${file.originalname}`);
-    return key;
+    const url = await getSignedUrl(s3Client, command, { expiresIn: 3600 }); // URL expires in 1 hour
+    return url;
 }
 
 export async function listObjects(companyName: string, prefix: string = ''): Promise<(string|undefined)[]> {
